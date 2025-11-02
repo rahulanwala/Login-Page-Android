@@ -5,11 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import com.google.firebase.auth.FirebaseAuth
 
 class LoginActivity : ComponentActivity() {
@@ -23,29 +19,25 @@ class LoginActivity : ComponentActivity() {
 
 @Composable
 fun LoginFlowScreen(activity: Activity, auth: FirebaseAuth) {
-    var currentScreen by remember { mutableStateOf("login") } // "login" or "otp"
-    var verificationId by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
+    var currentScreen by remember { mutableStateOf("signin") } // "signin" or "signup"
 
     when (currentScreen) {
-        "login" -> LoginScreen(
-            activity = activity,
-            onCodeSent = { verId, phoneNum ->
-                verificationId = verId
-                phone = phoneNum
-                currentScreen = "otp"
-            },
-            auth
-        )
-
-        "otp" -> OtpScreen(
-            verificationId = verificationId,
-            phone = phone,
-            onVerified = {
+        "signin" -> SignInScreen(
+            onNavigateToSignUp = { currentScreen = "signup" },
+            onSignInSuccess = {
                 activity.startActivity(Intent(activity, MainActivity::class.java))
                 activity.finish()
             },
-            auth
+            auth = auth
+        )
+
+        "signup" -> SignUpScreen(
+            onNavigateToSignIn = { currentScreen = "signin" },
+            onSignUpSuccess = {
+                activity.startActivity(Intent(activity, MainActivity::class.java))
+                activity.finish()
+            },
+            auth = auth
         )
     }
 }
