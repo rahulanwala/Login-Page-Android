@@ -1,41 +1,43 @@
 package com.example.test
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.google.firebase.auth.FirebaseAuth
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.test.loginwithgoogle.Login
+import com.example.test.loginwithgoogle.MainViewModel
+import com.example.test.loginwithgoogle.setupAnimatedSplashScreen
+import com.example.test.ui.theme.TestTheme
 
 class MainActivity : ComponentActivity() {
+
+    private val viewModel by viewModels<MainViewModel>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val auth = FirebaseAuth.getInstance()
+
+        val splashScreen = installSplashScreen()
+        setupAnimatedSplashScreen(splashScreen, viewModel)
 
         setContent {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("Welcome, you’re logged in!")
-                Spacer(modifier = Modifier.height(20.dp))
-                Button(onClick = {
-                    auth.signOut()
-                    startActivity(Intent(this@MainActivity, LoginActivity::class.java))
-                    finish()
-                }) {
-                    Text("Sign Out")
+            TestTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    val isReady by viewModel.isReady.collectAsState()
+                    val isUserSignedIn by viewModel.isUserSignedIn.collectAsState()
+
+                    if (isReady) {
+                        Login(
+                            context = applicationContext,
+                            startDestination = if (isUserSignedIn) "profile" else "sign_in",
+                            googleAuthUiClient = viewModel.getGoogleAuthUiClient()
+                        )
+                    }
                 }
             }
         }
